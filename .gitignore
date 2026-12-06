@@ -1,6 +1,7 @@
 target/
 *.log
 audit-log.csv
+data/
 .idea/
 *.iml
 .DS_Store

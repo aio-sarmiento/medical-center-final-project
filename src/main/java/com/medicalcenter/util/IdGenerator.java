@@ -12,4 +12,25 @@ public class IdGenerator {
         int number = counters.merge(prefix, 1, Integer::sum);
         return prefix + "-" + String.format("%0" + digits + "d", number);
     }
+
+    /**
+     * Tells the generator an ID that already exists (for example loaded from a JSON file), so the next ID
+     * with that prefix is higher. After loading PAT-0003, next("PAT", 4) gives PAT-0004.
+     * Values that are not PREFIX-number, such as usernames, are ignored.
+     */
+    public void remember(String id) {
+        if (id == null) {
+            return;
+        }
+        int dash = id.lastIndexOf('-');
+        if (dash <= 0 || dash == id.length() - 1) {
+            return;
+        }
+        try {
+            int number = Integer.parseInt(id.substring(dash + 1));
+            counters.merge(id.substring(0, dash), number, Math::max);
+        } catch (NumberFormatException e) {
+            // not a generated ID: nothing to remember
+        }
+    }
 }
