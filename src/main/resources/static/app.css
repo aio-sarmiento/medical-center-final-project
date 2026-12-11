@@ -1,10 +1,10 @@
-/* Medical Center — app style "framed-sheet" (taste-skill seed 861049256).
+/* Medical Center: application style sheet.
    One tinted L-frame (sidebar + top bar) holds a white sheet inset 8px, 16px corners, 1px edge, no shadow.
    Face: the frame is tinted from the clinic's teal; the teal itself goes only on data (bars, tracks, "now").
    Grid: sheet padding 24 · one gap of 24 · main column 1fr + rail 384px. */
 
 @font-face { font-family: "IBM Plex Sans"; src: url(fonts/IBMPlexSans.woff2) format("woff2"); font-weight: 100 700; font-display: swap; }
-@font-face { font-family: "IBM Plex Mono"; src: url(fonts/IBMPlexMono.woff2) format("woff2"); font-weight: 400; font-display: swap; } /* taste-skill-ignore: IDs only, allowed on app screens */
+@font-face { font-family: "IBM Plex Mono"; src: url(fonts/IBMPlexMono.woff2) format("woff2"); font-weight: 400; font-display: swap; } /* monospace font, used only for IDs */
 
 :root {
   --frame: #edf3f3;              /* the face: a low-chroma step of the clinic teal */
@@ -118,7 +118,7 @@ td a:hover { text-decoration: underline; }
 td.actions, th.actions { text-align: right; white-space: nowrap; }
 tfoot td { font-weight: 600; border-top: 1px solid var(--border); }
 .dash { color: var(--muted); }
-.id { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 13px; } /* taste-skill-ignore: IDs only */
+.id { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 13px; }
 .person { display: flex; align-items: center; gap: 10px; text-decoration: none; }
 .person strong { display: block; font-weight: 500; }
 .person small { display: block; font-size: 12px; color: var(--muted); }

@@ -4,7 +4,7 @@ CP2 final project. A Java 21 web application for a medical center with dentistry
 patients, appointments without double-booking, specialty-specific case records, budgets, costs and payments,
 configurable specialist payments, record locking with timeout, and an audit log.
 
-**Repository:** https://github.com/aio-sarmiento/medical-center-final-project  ·  **Team:** [Team name]
+**Repository:** https://github.com/aio-sarmiento/medical-center-final-project  ·  **Team:** Group 2 (Antonio Ignacio Sarmiento Ocampo, Joaquín Del Rosario Yi Choy, Santiago Serantes Vázquez, Vincenzo Balbi)
 
 ## Build and run
 
@@ -12,16 +12,16 @@ Requires **Java 21** and Maven (IntelliJ includes Maven).
 
 ```bash
 mvn clean package
-java -jar target/MedicalCenter.jar
+java -jar target/Group2_MedicalCenter.jar
 ```
 
-Then open **http://localhost:8080** in a browser. Other port: `java -Dport=8081 -jar target/MedicalCenter.jar`.
-Text version without a browser: `java -jar target/MedicalCenter.jar --console`.
+Then open **http://localhost:8080** in a browser. Other port: `java -Dport=8081 -jar target/Group2_MedicalCenter.jar`.
+Text version without a browser: `java -jar target/Group2_MedicalCenter.jar --console`.
 
 `mvn clean package` compiles, runs all 93 unit tests, checks coverage (build fails if the service package is
-under 70%), and builds one runnable JAR at `target/MedicalCenter.jar`.
+under 70%), and builds one runnable JAR at `target/Group2_MedicalCenter.jar`.
 
-To show lock expiry quickly in a demo: `java -Dlock.minutes=1 -jar target/MedicalCenter.jar`
+To show lock expiry quickly in a demo: `java -Dlock.minutes=1 -jar target/Group2_MedicalCenter.jar`
 
 ### Sample logins (password `demo123` for all)
 

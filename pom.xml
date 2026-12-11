@@ -54,7 +54,7 @@
     </dependencies>
 
     <build>
-        <finalName>MedicalCenter</finalName>
+        <finalName>Group2_MedicalCenter</finalName>
         <plugins>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>

@@ -12,8 +12,8 @@
   <h1>Medical Center Management System</h1>
   <p class="subtitle">Project report: requirements, design, testing and team contribution</p>
   <table class="meta">
-    <tr><th>Team</th><td>[Team name]</td></tr>
-    <tr><th>Members</th><td>[Member 1] · [Member 2] · [Member 3] · [Member 4]</td></tr>
+    <tr><th>Team</th><td>Group 2</td></tr>
+    <tr><th>Members</th><td>Antonio Ignacio Sarmiento Ocampo · Joaquín Del Rosario Yi Choy · Santiago Serantes Vázquez · Vincenzo Balbi</td></tr>
     <tr><th>Repository</th><td>https://github.com/aio-sarmiento/medical-center-final-project</td></tr>
     <tr><th>Technology</th><td>Java 21 · Maven · JUnit 5 · Mockito · JaCoCo · SLF4J · Gson</td></tr>
     <tr><th>Date</th><td>December 2026</td></tr>
@@ -33,6 +33,7 @@
     <li>Testing summary</li>
     <li>Limitations and future work</li>
     <li>Team contribution</li>
+    <li>AI usage log</li>
   </ol>
 </section>
 
@@ -79,20 +80,20 @@ Appendices E and F can be checked in the running program.</p>
 again, so the rule holds even if a page had a bug or someone typed an address by hand.</p>
 <table class="matrix">
 <tr><th>Action</th><th>Receptionist</th><th>Dentist</th><th>Podiatrist</th><th>Finance</th><th>Admin</th></tr>
-<tr><td>Search / view patient (read-only)</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
-<tr><td>Register patient</td><td>✓</td><td></td><td></td><td></td><td>✓</td></tr>
-<tr><td>Open record for editing, update details</td><td>✓</td><td>✓</td><td>✓</td><td></td><td>✓</td></tr>
-<tr><td>Book / reschedule appointment, send reminder</td><td>✓</td><td></td><td></td><td></td><td>✓</td></tr>
-<tr><td>Change appointment status</td><td>✓</td><td>own only</td><td>own only</td><td></td><td>✓</td></tr>
+<tr><td>Search / view patient (read-only)</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Register patient</td><td>Yes</td><td></td><td></td><td></td><td>Yes</td></tr>
+<tr><td>Open record for editing, update details</td><td>Yes</td><td>Yes</td><td>Yes</td><td></td><td>Yes</td></tr>
+<tr><td>Book / reschedule appointment, send reminder</td><td>Yes</td><td></td><td></td><td></td><td>Yes</td></tr>
+<tr><td>Change appointment status</td><td>Yes</td><td>own only</td><td>own only</td><td></td><td>Yes</td></tr>
 <tr><td>Open case, record actual cost, complete case</td><td></td><td>dental, own</td><td>podiatry, own</td><td></td><td></td></tr>
-<tr><td>Set patient budget, approve case budget, approve case</td><td></td><td></td><td></td><td>✓</td><td>✓</td></tr>
-<tr><td>Record patient payment</td><td></td><td></td><td></td><td>✓</td><td>✓</td></tr>
-<tr><td>Configure payment rule, payment report, audit log</td><td></td><td></td><td></td><td>✓</td><td>✓</td></tr>
-<tr><td>Create / list user accounts</td><td></td><td></td><td></td><td></td><td>✓</td></tr>
+<tr><td>Set patient budget, approve case budget, approve case</td><td></td><td></td><td></td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Record patient payment</td><td></td><td></td><td></td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Configure payment rule, payment report, audit log</td><td></td><td></td><td></td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Create / list user accounts</td><td></td><td></td><td></td><td></td><td>Yes</td></tr>
 </table>
 
 <h2>4. Use cases</h2>
-<figure><img src="diagrams/png/use-cases.png" alt="Use-case diagram" style="max-height:12cm"><figcaption>Figure 1. Use-case diagram. All roles can also log in and view a patient record read-only. <em>Author: [Member 2].</em></figcaption></figure>
+<figure><img src="diagrams/png/use-cases.png" alt="Use-case diagram" style="max-height:12cm"><figcaption>Figure 1. Use-case diagram. All roles can also log in and view a patient record read-only. <em>Author: Joaquín Del Rosario Yi Choy.</em></figcaption></figure>
 <h3>Main use cases</h3>
 <table>
 <tr><th>Use case</th><th>Actor</th><th>Main flow</th><th>Alternative / error flows</th></tr>
@@ -109,7 +110,7 @@ again, so the rule holds even if a page had a bug or someone typed an address by
 method and renders the result (the console menu does the same in text). Services hold every business rule and throw a custom exception when a rule is broken.
 Repositories keep objects in a map and save them to JSON files. The model classes protect their own data with private fields and validated
 constructors and setters.</p>
-<figure><img src="diagrams/png/architecture.png" alt="Layered architecture" style="max-height:12.5cm"><figcaption>Figure 2. Packages and dependencies. <em>Author: [Member 1].</em></figcaption></figure>
+<figure><img src="diagrams/png/architecture.png" alt="Layered architecture" style="max-height:12.5cm"><figcaption>Figure 2. Packages and dependencies. <em>Author: Antonio Ignacio Sarmiento Ocampo.</em></figcaption></figure>
 <table>
 <tr><th>Package</th><th>Responsibility</th></tr>
 <tr><td><code>web</code></td><td>WebServer (routing, login sessions in an HttpOnly cookie, central error handling), WebApp (the URL map), one page class per area, Html (shell, components, the day timeline), app.css.</td></tr>
@@ -123,8 +124,8 @@ constructors and setters.</p>
 </table>
 
 <h2>6. UML class diagrams</h2>
-<figure><img src="diagrams/png/class-model.png" alt="Model class diagram" style="max-height:19cm"><figcaption>Figure 3. Domain model. ClinicalRecord is abstract; each specialty is a subclass with its own fields. <em>Author: [Member 1].</em></figcaption></figure>
-<figure><img src="diagrams/png/class-services.png" alt="Service class diagram" style="max-height:12cm"><figcaption>Figure 4. Services, the PaymentRule strategy and the NotificationSender interface. <em>Author: [Member 3].</em></figcaption></figure>
+<figure><img src="diagrams/png/class-model.png" alt="Model class diagram" style="max-height:19cm"><figcaption>Figure 3. Domain model. ClinicalRecord is abstract; each specialty is a subclass with its own fields. <em>Author: Antonio Ignacio Sarmiento Ocampo.</em></figcaption></figure>
+<figure><img src="diagrams/png/class-services.png" alt="Service class diagram" style="max-height:12cm"><figcaption>Figure 4. Services, the PaymentRule strategy and the NotificationSender interface. <em>Author: Santiago Serantes Vázquez.</em></figcaption></figure>
 <h3>OOP concepts used, and why</h3>
 <ul>
   <li><strong>Encapsulation:</strong> every field is private. Constructors and setters validate (e.g. a negative cost or an invalid tooth number cannot be stored). Lists are returned read-only.</li>
@@ -138,7 +139,7 @@ constructors and setters.</p>
 <h2>7. ER diagram and schema</h2>
 <p>The current version stores each entity list in a JSON file (<code>data/*.json</code>). Every entity is designed as a table, so the
 same design maps directly onto a relational database (for example Spring Data JPA with H2) in a later version.</p>
-<figure><img src="diagrams/png/er.png" alt="ER diagram" style="max-height:11cm"><figcaption>Figure 5. Entity-relationship diagram. <em>Author: [Member 4].</em></figcaption></figure>
+<figure><img src="diagrams/png/er.png" alt="ER diagram" style="max-height:11cm"><figcaption>Figure 5. Entity-relationship diagram. <em>Author: Vincenzo Balbi.</em></figcaption></figure>
 <table>
 <tr><th>Table</th><th>Primary key</th><th>Foreign keys</th><th>Notes</th></tr>
 <tr><td>user</td><td>username</td><td>-</td><td>role, salted password hash</td></tr>
@@ -154,10 +155,10 @@ same design maps directly onto a relational database (for example Spring Data JP
 </table>
 
 <h2>8. Interaction flows and flowcharts</h2>
-<figure><img src="diagrams/png/sequence-lock.png" alt="Record lock sequence diagram" style="max-height:9.5cm"><figcaption>Figure 6. Interaction flow: two specialists try to edit the same patient record. <em>Author: [Member 3].</em></figcaption></figure>
-<figure><img src="diagrams/png/sequence-payment.png" alt="Specialist payment sequence diagram" style="max-height:8cm"><figcaption>Figure 7. Interaction flow: approving a case and producing the specialist payment report. <em>Author: [Member 3].</em></figcaption></figure>
-<figure><img src="diagrams/png/flow-booking.png" alt="Booking flowchart" style="max-height:10.5cm"><figcaption>Figure 8. Flowchart: booking an appointment, with every check and the error it raises. <em>Author: [Member 2].</em></figcaption></figure>
-<figure><img src="diagrams/png/state-case.png" alt="Case lifecycle" style="max-height:6cm"><figcaption>Figure 9. Lifecycle of a case. <em>Author: [Member 4].</em></figcaption></figure>
+<figure><img src="diagrams/png/sequence-lock.png" alt="Record lock sequence diagram" style="max-height:9.5cm"><figcaption>Figure 6. Interaction flow: two specialists try to edit the same patient record. <em>Author: Santiago Serantes Vázquez.</em></figcaption></figure>
+<figure><img src="diagrams/png/sequence-payment.png" alt="Specialist payment sequence diagram" style="max-height:8cm"><figcaption>Figure 7. Interaction flow: approving a case and producing the specialist payment report. <em>Author: Santiago Serantes Vázquez.</em></figcaption></figure>
+<figure><img src="diagrams/png/flow-booking.png" alt="Booking flowchart" style="max-height:10.5cm"><figcaption>Figure 8. Flowchart: booking an appointment, with every check and the error it raises. <em>Author: Joaquín Del Rosario Yi Choy.</em></figcaption></figure>
+<figure><img src="diagrams/png/state-case.png" alt="Case lifecycle" style="max-height:6cm"><figcaption>Figure 9. Lifecycle of a case. <em>Author: Vincenzo Balbi.</em></figcaption></figure>
 
 <h2>9. Design decisions</h2>
 <h3>9.1 Plain Java instead of Spring Boot</h3>
@@ -208,7 +209,7 @@ validate input <em>before</em> taking an ID, so a rejected form does not leave a
 user, action, target, old value, new value and time. It can be exported to CSV; the export uses try-with-resources so the file is always closed.</p>
 
 <h2>10. Exception handling</h2>
-<figure><img src="diagrams/png/exceptions.png" alt="Exception hierarchy" style="max-height:9cm"><figcaption>Figure 10. Custom exception hierarchy with the status code each one carries. <em>Author: [Member 1].</em></figcaption></figure>
+<figure><img src="diagrams/png/exceptions.png" alt="Exception hierarchy" style="max-height:9cm"><figcaption>Figure 10. Custom exception hierarchy with the status code each one carries. <em>Author: Antonio Ignacio Sarmiento Ocampo.</em></figcaption></figure>
 <table>
 <tr><th>Exception</th><th>When it is thrown</th><th>Status</th></tr>
 <tr><td>PatientNotFoundException / NotFoundException</td><td>No patient, case, appointment or user with that ID</td><td>404</td></tr>
@@ -281,10 +282,26 @@ of <code>repository.save()</code> (null from a mock) instead of the appointment 
 <p>Every member must commit code and be able to explain any part.</p>
 <table>
 <tr><th>Member</th><th>Main responsibilities</th><th>Diagrams authored</th></tr>
-<tr><td>[Member 1]</td><td>Project setup, domain model, exceptions, validation</td><td>Figures 2, 3, 10: architecture, domain model, exceptions</td></tr>
-<tr><td>[Member 2]</td><td>JSON repositories, record locking, users, patients, appointments</td><td>Figures 1, 8: use cases, booking flowchart</td></tr>
-<tr><td>[Member 3]</td><td>Cases, billing, payments, web interface, console app</td><td>Figures 4, 6, 7: service classes, interaction flows</td></tr>
-<tr><td>[Member 4]</td><td>Service, web and error tests; report, user guide, slides, demo video</td><td>Figures 5, 9: ER diagram, case lifecycle</td></tr>
+<tr><td>Antonio Ignacio Sarmiento Ocampo</td><td>Project setup, domain model, exceptions, validation</td><td>Figures 2, 3, 10: architecture, domain model, exceptions</td></tr>
+<tr><td>Joaquín Del Rosario Yi Choy</td><td>JSON repositories, record locking, users, patients, appointments</td><td>Figures 1, 8: use cases, booking flowchart</td></tr>
+<tr><td>Santiago Serantes Vázquez</td><td>Cases, billing, payments, web interface, console app</td><td>Figures 4, 6, 7: service classes, interaction flows</td></tr>
+<tr><td>Vincenzo Balbi</td><td>Service, web and error tests; report, user guide, slides, demo video</td><td>Figures 5, 9: ER diagram, case lifecycle</td></tr>
+</table>
+
+<h2>14. AI usage log</h2>
+<p>During the project we used an AI assistant, Claude (Anthropic). The table lists what we used it for and how we
+checked the result. The team made the design decisions and is responsible for the final code and documents.</p>
+<table>
+<tr><th>Area</th><th>What the AI assistant was used for</th><th>How we checked the result</th></tr>
+<tr><td>Brainstorming</td><td>Discussing ideas and design options before writing code.</td><td>The team chose the design and recorded the decisions in section 9.</td></tr>
+<tr><td>Repetitive code</td><td>Writing repetitive pieces of code, for example the small repository subclasses and similar form-handling code in the page classes.</td><td>Compiled with Maven; the repository classes are covered by unit tests, and the page classes were checked by running the application.</td></tr>
+<tr><td>Unit tests</td><td>Writing unit tests that we used while building the services.</td><td>Every test runs with <code>mvn test</code>; the build fails if a test fails or if service coverage drops below 70%.</td></tr>
+<tr><td>User interface</td><td>Helping to create the browser interface: the HTML pages and the style sheet.</td><td>Every screen was opened with each of the five roles: none gave an error, and each role is refused (403) the screens it may not use.</td></tr>
+<tr><td>Less familiar tools</td><td>Connecting our Java code with concepts we found harder, to keep the application local: saving data as JSON files (<code>JsonRepository</code>, Gson) and running the application in a web browser (<code>WebServer</code>, Java's built-in HTTP server).</td><td><code>JsonRepositoryTest</code> checks that saved data loads back after a restart; the running application was also stopped and started again, and it kept its patients, cases and ID numbering.</td></tr>
+<tr><td>Testing the code</td><td>Running the build and the tests, and finding problems such as a damaged data file stopping the program with a stack trace.</td><td>The problems found were fixed, the full build was run again, and the demo scenario was run on the application from start to finish.</td></tr>
+<tr><td>Code comments</td><td>Writing comments that explain the code.</td><td>Read against the code they describe.</td></tr>
+<tr><td>Report</td><td>Correcting spelling mistakes and improving the language of the report, rewriting parts of it in clearer, still technical language, and checking that every statement in it matches the code.</td><td>Test counts and coverage figures compared with the Maven and JaCoCo reports; design statements compared with the source code.</td></tr>
+<tr><td>README and presentation</td><td>Drafting versions of the README and modifying the report and the presentation.</td><td>Reviewed by the team before submission.</td></tr>
 </table>
 
 </body>

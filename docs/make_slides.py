@@ -1,4 +1,4 @@
-"""Builds docs/TeamName_Presentation.pptx (16:9, dark) with speaker notes. Needs python-pptx and Pillow."""
+"""Builds docs/Group2_Presentation.pptx (16:9, dark) with speaker notes. Needs python-pptx and Pillow."""
 import json
 import pathlib
 
@@ -111,7 +111,7 @@ s = new_slide("Medical Center Management System",
               kicker="CP2 Final Project · " + TEAM["[Team name]"])
 text(s, "Patients, appointments, specialty records, budgets, specialist payments, all in one Java application.",
      Inches(0.7), Inches(1.9), Inches(11), Inches(1), 22, MUTED)
-text(s, ["[Member 1]   [Member 2]   [Member 3]   [Member 4]"], Inches(0.7), Inches(5.9), Inches(12), Inches(0.6), 18, TEXT)
+text(s, ["Antonio Ignacio Sarmiento Ocampo   Joaquín Del Rosario Yi Choy   Santiago Serantes Vázquez   Vincenzo Balbi"], Inches(0.7), Inches(5.9), Inches(12), Inches(0.6), 18, TEXT)
 text(s, "Java 21 · Maven · JUnit 5 · Mockito · JaCoCo", Inches(0.7), Inches(6.4), Inches(12), Inches(0.5), 14, MUTED)
 
 # 2. Problem and users
@@ -250,9 +250,9 @@ bullets(s, ["Data lives in local JSON files → next: Spring Boot + Spring Data 
 # 14. Questions
 s = new_slide("Questions?", "The team contribution table is in the report, section 13.", kicker="Thank you")
 text(s, "Repository: https://github.com/aio-sarmiento/medical-center-final-project", Inches(0.7), Inches(2.2), Inches(12), Inches(0.6), 20, MUTED)
-text(s, "Report: requirements, UML, ER, design decisions, testing, contribution table",
+text(s, "Report: requirements, UML, ER, design decisions, testing, contribution table, AI usage log",
      Inches(0.7), Inches(2.9), Inches(12), Inches(0.6), 18, MUTED)
 
-out = DOCS / "TeamName_Presentation.pptx"
+out = DOCS / "Group2_Presentation.pptx"
 prs.save(out)
 print("saved", out.name, len(prs.slides), "slides")

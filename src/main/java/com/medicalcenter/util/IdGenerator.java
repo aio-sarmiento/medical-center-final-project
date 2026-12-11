@@ -2,9 +2,14 @@ package com.medicalcenter.util;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /** Hands out readable sequential IDs per prefix: PAT-0001, APT-0001, DEN-001, POD-001, AUD-001... */
 public class IdGenerator {
+
+    /** PREFIX-digits, e.g. PAT-0003. At most 9 digits, so the number always fits in an int. */
+    private static final Pattern GENERATED_ID = Pattern.compile("([A-Z]+)-(\\d{1,9})");
 
     private final Map<String, Integer> counters = new HashMap<>();
 
@@ -22,15 +27,9 @@ public class IdGenerator {
         if (id == null) {
             return;
         }
-        int dash = id.lastIndexOf('-');
-        if (dash <= 0 || dash == id.length() - 1) {
-            return;
-        }
-        try {
-            int number = Integer.parseInt(id.substring(dash + 1));
-            counters.merge(id.substring(0, dash), number, Math::max);
-        } catch (NumberFormatException e) {
-            // not a generated ID: nothing to remember
+        Matcher matcher = GENERATED_ID.matcher(id);
+        if (matcher.matches()) {
+            counters.merge(matcher.group(1), Integer.parseInt(matcher.group(2)), Math::max);
         }
     }
 }

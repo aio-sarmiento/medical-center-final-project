@@ -10,19 +10,19 @@ MEDICAL CENTER MANAGEMENT SYSTEM - RUNNING INSTRUCTIONS
 2. START THE APPLICATION
    Open a terminal in the folder that contains the JAR and run:
 
-       java -jar TeamName_MedicalCenter.jar
+       java -jar Group2_MedicalCenter.jar
 
    Then open this address in any browser on the same computer:
 
        http://localhost:8080        (port 8080)
 
-   If port 8080 is busy:   java -Dport=8081 -jar TeamName_MedicalCenter.jar   and open http://localhost:8081
-   To see lock expiry within one minute in a demo:   java -Dlock.minutes=1 -jar TeamName_MedicalCenter.jar
-   Text version without a browser:   java -jar TeamName_MedicalCenter.jar --console
+   If port 8080 is busy:   java -Dport=8081 -jar Group2_MedicalCenter.jar   and open http://localhost:8081
+   To see lock expiry within one minute in a demo:   java -Dlock.minutes=1 -jar Group2_MedicalCenter.jar
+   Text version without a browser:   java -jar Group2_MedicalCenter.jar --console
    Stop the application with Ctrl+C in the terminal. A log file, medical-center.log, is created in the same folder.
 
 3. BUILD FROM SOURCE (optional)
-       mvn clean package          (runs the 93 tests and creates target/MedicalCenter.jar)
+       mvn clean package          (runs the 93 tests and creates target/Group2_MedicalCenter.jar)
        mvn test                   (tests only; coverage report in target/site/jacoco/index.html)
 
 4. LOGINS (password for every account: demo123)

@@ -12,13 +12,15 @@
 
 <h2>1. Start the program</h2>
 <p>You need <strong>Java 21</strong>. In a terminal, in the folder that holds the JAR:</p>
-<p class="step"><code>java -jar MedicalCenter.jar</code> &nbsp;then open <code>http://localhost:8080</code> in a browser</p>
-<p>The program starts with invented sample data already loaded. To see lock expiry quickly in a demo, start it with a
-1-minute lock instead of 15: <code>java -Dlock.minutes=1 -jar MedicalCenter.jar</code>.</p>
+<p class="step"><code>java -jar Group2_MedicalCenter.jar</code> &nbsp;then open <code>http://localhost:8080</code> in a browser</p>
+<p>On the first start the program loads invented sample data. Everything you change is saved in a <code>data</code> folder
+next to where you started it, so it is still there the next time; delete that folder to start again with the sample data.
+To see lock expiry quickly in a demo, start it with a
+1-minute lock instead of 15: <code>java -Dlock.minutes=1 -jar Group2_MedicalCenter.jar</code>.</p>
 <p>The sidebar on the left lists the screens your role may use; the search box at the top finds a patient by name or ID.
 If something is not allowed, the page shows a red message at the top (for example "This patient's record is currently being
 edited by Dr. Michael Brown") and nothing is changed. A text version without a browser is still available:
-<code>java -jar MedicalCenter.jar --console</code>. To use another port: <code>java -Dport=8081 -jar MedicalCenter.jar</code>.</p>
+<code>java -jar Group2_MedicalCenter.jar --console</code>. To use another port: <code>java -Dport=8081 -jar Group2_MedicalCenter.jar</code>.</p>
 
 <h2>2. Sample logins</h2>
 <table>

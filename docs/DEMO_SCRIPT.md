@@ -2,7 +2,7 @@
 
 Before each take, delete the `data/` folder next to the JAR so only the sample data loads.
 
-Start: `java -jar TeamName_MedicalCenter.jar`, open **http://localhost:8080**. Password for every account: `demo123`.
+Start: `java -jar Group2_MedicalCenter.jar`, open **http://localhost:8080**. Password for every account: `demo123`.
 Tip: use a second browser (or a private window) for the second user in step 3, so two people are logged in at once.
 
 ## 1. Receptionist: the day and a new patient (≈1.5 min)

@@ -3,6 +3,8 @@ package com.medicalcenter.repository;
 import com.google.gson.JsonParseException;
 import com.google.gson.reflect.TypeToken;
 import com.medicalcenter.exception.DataStorageException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -26,6 +28,8 @@ import java.util.Set;
  * Created without a file, the repository is memory only (used by tests).
  */
 public abstract class JsonRepository<T> {
+
+    private static final Logger log = LoggerFactory.getLogger(JsonRepository.class);
 
     private final Map<String, T> store = new LinkedHashMap<>();
     private final Type listType;
@@ -83,7 +87,9 @@ public abstract class JsonRepository<T> {
                 entities.forEach(e -> store.put(idOf(e), e));
             }
         } catch (IOException | JsonParseException e) {
-            throw new DataStorageException("Could not read " + file.toAbsolutePath() + ": " + e.getMessage());
+            log.error("Could not read {}", file.toAbsolutePath(), e);
+            throw new DataStorageException("Could not read " + file.toAbsolutePath()
+                    + ": the file is damaged or is not saved data from this program.");
         }
     }
 
@@ -106,7 +112,9 @@ public abstract class JsonRepository<T> {
                 Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
             }
         } catch (IOException e) {
-            throw new DataStorageException("Could not save " + file.toAbsolutePath() + ": " + e.getMessage());
+            log.error("Could not save {}", file.toAbsolutePath(), e);
+            throw new DataStorageException("Could not save " + file.toAbsolutePath()
+                    + ". Check that the folder exists and is not read-only.");
         }
     }
 }
