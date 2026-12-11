@@ -1,0 +1,10 @@
+stateDiagram-v2
+    [*] --> Open : specialist opens case<br/>(estimate recorded)
+    Open --> Open : finance approves budget (≤ patient budget),<br/>then specialist records actual cost (≤ approved budget)
+    Open --> Completed : specialist completes<br/>(actual cost > 0)
+    Completed --> Approved : finance approves case
+    Approved --> [*] : included in specialist payment
+    note right of Approved
+        Only COMPLETED + approved cases
+        are eligible for payment.
+    end note

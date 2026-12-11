@@ -1,0 +1,132 @@
+classDiagram
+    direction LR
+    class Patient {
+        -String id
+        -String firstName
+        -String lastName
+        -LocalDate dateOfBirth
+        -String phone
+        -String email
+        -String address
+        -String emergencyContact
+        -String medicalNotes
+        -BigDecimal budget
+        +getFullName() String
+        +setEmail(String)
+        +setBudget(BigDecimal)
+    }
+    class Appointment {
+        -String id
+        -String patientId
+        -String specialistUsername
+        -Specialty department
+        -LocalDateTime start
+        -int durationMinutes
+        -AppointmentStatus status
+        +overlaps(start, end) boolean
+        +reschedule(start, minutes)
+        +getEnd() LocalDateTime
+    }
+    class MedicalCase {
+        -String id
+        -String patientId
+        -String specialistUsername
+        -BigDecimal estimatedCost
+        -BigDecimal approvedBudget
+        -BigDecimal actualCost
+        -CaseStatus status
+        -boolean approved
+        +getSpecialty() Specialty
+        +isEligibleForPayment() boolean
+    }
+    class ClinicalRecord {
+        <<abstract>>
+        -LocalDate visitDate
+        -String diagnosis
+        -String treatmentType
+        -String observations
+        -String treatmentPlan
+        -List~String~ attachments
+        +specialty()* Specialty
+        +specialtyDetails()* String
+    }
+    class DentalRecord {
+        -List~Integer~ affectedTeeth
+    }
+    class PodiatryRecord {
+        -Foot affectedFoot
+        -String gaitAssessment
+        -String skinAndNails
+    }
+    class User {
+        -String username
+        -String fullName
+        -UserRole role
+        -String passwordHash
+        +isSpecialist() boolean
+    }
+    class UserRole {
+        <<enumeration>>
+        RECEPTIONIST
+        DENTIST
+        PODIATRIST
+        FINANCE
+        ADMIN
+        +specialty() Optional~Specialty~
+    }
+    class Specialty {
+        <<enumeration>>
+        DENTISTRY
+        PODIATRY
+    }
+    class AppointmentStatus {
+        <<enumeration>>
+        PENDING
+        CONFIRMED
+        COMPLETED
+        CANCELLED
+        MISSED
+    }
+    class CaseStatus {
+        <<enumeration>>
+        OPEN
+        COMPLETED
+    }
+    class RecordLock {
+        <<record>>
+        patientId
+        ownerUsername
+        start
+        expiry
+        +isExpiredAt(now) boolean
+    }
+    class PatientPayment {
+        <<record>>
+        id
+        patientId
+        amount
+        date
+    }
+    class AuditEntry {
+        <<record>>
+        id
+        timestamp
+        username
+        action
+        target
+        oldValue
+        newValue
+    }
+    ClinicalRecord <|-- DentalRecord
+    ClinicalRecord <|-- PodiatryRecord
+    MedicalCase *-- "1" ClinicalRecord : record
+    Patient "1" -- "0..*" MedicalCase : has
+    Patient "1" -- "0..*" Appointment : books
+    Patient "1" -- "0..*" PatientPayment : pays
+    Patient "1" -- "0..1" RecordLock : locked by
+    User "1" -- "0..*" MedicalCase : responsible for
+    User "1" -- "0..*" Appointment : treats in
+    User --> UserRole
+    UserRole --> Specialty
+    Appointment --> AppointmentStatus
+    MedicalCase --> CaseStatus

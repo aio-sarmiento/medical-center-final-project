@@ -1,0 +1,34 @@
+flowchart LR
+    R(["👤 Receptionist"])
+    S(["👤 Specialist<br/>(Dentist or Podiatrist)"])
+    F(["👤 Finance"])
+    A(["👤 System Admin"])
+    subgraph SYS["Medical Center System"]
+        direction TB
+        UC2(["Register, search, update patient"])
+        UC3(["Book, reschedule, cancel appointment"])
+        UC4(["Send appointment reminder"])
+        UC6(["Open patient record for editing (lock)"])
+        UC7(["Open case with specialty form"])
+        UC8(["Record actual cost, complete case"])
+        UC9(["Set patient budget, approve case budget"])
+        UC10(["Approve completed case"])
+        UC11(["Record patient payment"])
+        UC12(["Payment rule and payment report"])
+        UC13(["View / export audit log"])
+        UC14(["Manage user accounts"])
+    end
+    R --- UC2
+    R --- UC3
+    R --- UC4
+    R --- UC6
+    S --- UC6
+    S --- UC7
+    S --- UC8
+    UC9 --- F
+    UC10 --- F
+    UC11 --- F
+    UC12 --- F
+    UC13 --- F
+    UC13 --- A
+    UC14 --- A

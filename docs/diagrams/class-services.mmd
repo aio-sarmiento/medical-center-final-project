@@ -1,0 +1,79 @@
+classDiagram
+    direction LR
+    class PaymentRule {
+        <<interface>>
+        +apply(BigDecimal eligibleAmount) BigDecimal
+        +describe() String
+    }
+    class PercentageRule {
+        -BigDecimal percent
+    }
+    class FixedFeeRule {
+        -BigDecimal fee
+    }
+    class NotificationSender {
+        <<interface>>
+        +send(String recipient, String message)
+    }
+    class ConsoleNotificationSender
+    class PaymentService {
+        -PaymentRule currentRule
+        +calculatePayment(caseId, rule) BigDecimal
+        +paymentReport() List~PaymentLine~
+        +setRule(user, rule)
+    }
+    class CaseService {
+        +openCase(user, patientId, record, estimate)
+        +approveBudget(user, caseId, amount)
+        +recordActualCost(user, caseId, amount)
+        +completeCase(user, caseId)
+        +approveCase(user, caseId)
+    }
+    class BillingService {
+        +summary(patientId) FinancialSummary
+        +setBudget(user, patientId, amount)
+        +recordPayment(user, patientId, amount)
+    }
+    class AppointmentService {
+        +book(user, patientId, specialist, start, minutes, type)
+        +reschedule(user, id, start, minutes)
+        +changeStatus(user, id, status)
+        +sendReminder(id)
+    }
+    class PatientService {
+        +register(user, ...)
+        +search(query)
+        +openForEditing(user, patientId)
+        +updateDetails(user, patientId, ...)
+    }
+    class LockService {
+        -Duration timeout
+        +acquire(patientId, user) RecordLock
+        +assertCanEdit(patientId, user)
+        +release(patientId, user)
+    }
+    class AuditService {
+        +record(user, action, target, old, new)
+        +exportCsv(Path) Path
+    }
+    class JsonRepository~T~ {
+        <<abstract>>
+        -Map~String,T~ store
+        -Path file
+        +save(T) T
+        +findById(id) Optional~T~
+        +findAll() List~T~
+    }
+    PaymentRule <|.. PercentageRule
+    PaymentRule <|.. FixedFeeRule
+    NotificationSender <|.. ConsoleNotificationSender
+    PaymentService --> PaymentRule : uses
+    PaymentService --> AuditService
+    CaseService --> LockService
+    CaseService --> AuditService
+    BillingService --> LockService
+    BillingService --> AuditService
+    PatientService --> LockService
+    AppointmentService --> NotificationSender
+    CaseService ..> JsonRepository : CaseRepository
+    PatientService ..> JsonRepository : PatientRepository

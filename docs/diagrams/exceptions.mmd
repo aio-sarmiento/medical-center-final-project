@@ -1,0 +1,20 @@
+classDiagram
+    direction LR
+    class RuntimeException
+    class MedicalCenterException {
+        <<abstract>>
+        -int status
+        -String error
+    }
+    RuntimeException <|-- MedicalCenterException
+    MedicalCenterException <|-- NotFoundException : 404
+    NotFoundException <|-- PatientNotFoundException : 404
+    MedicalCenterException <|-- RecordLockedException : 409
+    MedicalCenterException <|-- AppointmentConflictException : 409
+    MedicalCenterException <|-- BudgetExceededException : 422
+    MedicalCenterException <|-- CaseNotEligibleException : 422
+    MedicalCenterException <|-- UnauthorizedActionException : 403
+    MedicalCenterException <|-- InvalidPaymentRuleException : 400
+    MedicalCenterException <|-- InvalidInputException : 400
+    MedicalCenterException <|-- ExportFailedException : 500
+    MedicalCenterException <|-- DataStorageException : 500

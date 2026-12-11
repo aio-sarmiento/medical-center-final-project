@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Medical Center Management System: User Guide</title>
+<link rel="stylesheet" href="print.css">
+</head>
+<body>
+<p class="kicker">User guide</p>
+<h1>Medical Center Management System</h1>
+<p class="subtitle">How each role logs in and what they can do</p>
+
+<h2>1. Start the program</h2>
+<p>You need <strong>Java 21</strong>. In a terminal, in the folder that holds the JAR:</p>
+<p class="step"><code>java -jar MedicalCenter.jar</code> &nbsp;then open <code>http://localhost:8080</code> in a browser</p>
+<p>The program starts with invented sample data already loaded. To see lock expiry quickly in a demo, start it with a
+1-minute lock instead of 15: <code>java -Dlock.minutes=1 -jar MedicalCenter.jar</code>.</p>
+<p>The sidebar on the left lists the screens your role may use; the search box at the top finds a patient by name or ID.
+If something is not allowed, the page shows a red message at the top (for example "This patient's record is currently being
+edited by Dr. Michael Brown") and nothing is changed. A text version without a browser is still available:
+<code>java -jar MedicalCenter.jar --console</code>. To use another port: <code>java -Dport=8081 -jar MedicalCenter.jar</code>.</p>
+
+<h2>2. Sample logins</h2>
+<table>
+<tr><th>Username</th><th>Password</th><th>Name</th><th>Role</th></tr>
+<tr><td class="login">reception</td><td class="login">demo123</td><td>Laura Garcia</td><td>Receptionist</td></tr>
+<tr><td class="login">drbrown</td><td class="login">demo123</td><td>Dr. Michael Brown</td><td>Dentist</td></tr>
+<tr><td class="login">drwilson</td><td class="login">demo123</td><td>Dr. Sarah Wilson</td><td>Podiatrist</td></tr>
+<tr><td class="login">finance</td><td class="login">demo123</td><td>Anna Lopez</td><td>Finance / Accountant</td></tr>
+<tr><td class="login">admin</td><td class="login">demo123</td><td>Sam Taylor</td><td>System Administrator</td></tr>
+</table>
+<p>Use <strong>Log out</strong> at the bottom of the sidebar to switch user. Stop the program with Ctrl+C in its terminal.</p>
+
+<h2>3. Sample data to try</h2>
+<table>
+<tr><th>Item</th><th>Details</th></tr>
+<tr><td>PAT-0001 John Smith</td><td>Budget €500. DEN-001 (Dr. Brown, estimate €200, actual €180) and POD-001 (Dr. Wilson, estimate €140, actual €120), both completed and approved. Paid €250, so €50 is outstanding and €200 of budget remains.</td></tr>
+<tr><td>PAT-0002 Mary Jones</td><td>Budget €300. Open dental case DEN-002 (estimate €90, no approved budget yet).</td></tr>
+<tr><td>PAT-0003 Peter White</td><td>Budget €150. No cases yet.</td></tr>
+<tr><td>Appointments</td><td>Today 09:00 John / Dr. Brown (confirmed), 10:30 Mary / Dr. Wilson (confirmed), 11:30 Peter / Dr. Brown (pending); tomorrow 10:00 John / Dr. Wilson.</td></tr>
+</table>
+
+<h2>4. Receptionist</h2>
+<ul>
+  <li><strong>Dashboard:</strong> number of patients, today's appointments, open cases, outstanding payments, budget alerts.</li>
+  <li><strong>Register patient:</strong> first and last name, date of birth, phone, email are required. The system gives the next ID (PAT-0004…).</li>
+  <li><strong>Search patients</strong> by part of the name or ID; <strong>View patient record</strong> shows details, appointments, cases and the money summary.</li>
+  <li><strong>Open patient record for editing</strong> before changing details, then <strong>Update patient details</strong>, then <strong>Close patient record</strong>.</li>
+  <li><strong>Book appointment:</strong> patient ID, specialist username (drbrown / drwilson), date and time, duration. A slot that overlaps that specialist's pending or confirmed appointment is refused.</li>
+  <li><strong>Reschedule</strong>, <strong>Change status / cancel</strong> (confirmed, completed, missed, cancelled), <strong>Send appointment reminder</strong> (printed as "REMINDER SENT"), <strong>Appointments for a day</strong>.</li>
+</ul>
+
+<h2>5. Dentist and podiatrist</h2>
+<ul>
+  <li><strong>My appointments</strong> and <strong>My cases</strong> list only your own.</li>
+  <li><strong>Open patient record for editing</strong> locks the record for 15 minutes. Anyone else who tries to edit sees
+  "This patient's record is currently being edited by …". Others can still view it read-only. <strong>Close patient record</strong> releases it.</li>
+  <li><strong>Open new case:</strong> the form follows your specialty. Dentists enter the affected teeth as FDI numbers (e.g. <code>16, 17</code>);
+  podiatrists choose the foot and describe gait/pressure and skin/nails. Both enter diagnosis, treatment, observations, plan,
+  attachment file names and an estimated cost. The case gets DEN-xxx or POD-xxx.</li>
+  <li><strong>Record actual cost:</strong> only after finance has approved a budget for the case, and never above it.</li>
+  <li><strong>Complete a case</strong> once the actual cost is recorded. It then waits for finance approval.</li>
+  <li>You cannot edit cases of the other specialty or of another specialist; the system answers with a 403 message.</li>
+</ul>
+
+<h2>6. Finance / accountant</h2>
+<ul>
+  <li><strong>Patient financial summary:</strong> estimated and actual cost per case, budget, remaining budget, total paid, outstanding balance, and a warning when costs go over budget.</li>
+  <li><strong>Set patient budget</strong> and <strong>Approve case budget</strong> (press Enter to approve the estimate). All approved budgets of a patient together cannot exceed the patient's budget.</li>
+  <li><strong>Approve completed case for payment:</strong> only completed cases can be approved.</li>
+  <li><strong>Record patient payment:</strong> cannot be more than the outstanding balance.</li>
+  <li><strong>Configure specialist payment rule:</strong> a percentage of the actual cost (default 60%) or a fixed fee per case.</li>
+  <li><strong>Specialist payment report:</strong> one line per completed and approved case, with the total. With the sample data: DEN-001 €108.00, POD-001 €72.00, total €180.00.</li>
+  <li><strong>View audit log</strong> / <strong>Export audit log to CSV</strong>: every budget, cost, approval, payment and rule change with who, when, old and new value.</li>
+</ul>
+
+<h2>7. System administrator</h2>
+<ul>
+  <li>Has every receptionist and finance function.</li>
+  <li><strong>Create user account:</strong> username, full name, role, password (at least 6 characters). The password is stored only as a secure hash.</li>
+  <li><strong>List user accounts.</strong></li>
+  <li>Can release a lock held by someone else with <strong>Close patient record</strong>, for example if a colleague left a record open.</li>
+</ul>
+
+<h2>8. Common messages</h2>
+<table>
+<tr><th>Red message (status)</th><th>Meaning</th><th>What to do</th></tr>
+<tr><td>[ERROR 400 Bad Request]</td><td>Input is missing or in the wrong format</td><td>Read the message; it names the field and the expected format</td></tr>
+<tr><td>[ERROR 403 Forbidden]</td><td>Your role may not do this, or it is not your case</td><td>Log in as the right user</td></tr>
+<tr><td>[ERROR 404 Not Found]</td><td>No record with that ID</td><td>Use Search patients or check the ID</td></tr>
+<tr><td>[ERROR 409 Conflict]</td><td>Record locked by someone else, or the specialist is already booked</td><td>Wait for the lock to be released / choose another time</td></tr>
+<tr><td>[ERROR 422 Unprocessable Entity]</td><td>Over budget, or the case is not ready for approval/payment</td><td>Ask finance to review the budget / complete the case first</td></tr>
+</table>
+</body>
+</html>

@@ -1,0 +1,96 @@
+erDiagram
+    USER ||--o{ APPOINTMENT : "treats in"
+    PATIENT ||--o{ APPOINTMENT : books
+    PATIENT ||--o{ MEDICAL_CASE : has
+    USER ||--o{ MEDICAL_CASE : "responsible for"
+    MEDICAL_CASE ||--|| CLINICAL_RECORD : "documented by"
+    CLINICAL_RECORD ||--o| DENTAL_DETAILS : "if dentistry"
+    CLINICAL_RECORD ||--o| PODIATRY_DETAILS : "if podiatry"
+    CLINICAL_RECORD ||--o{ ATTACHMENT : has
+    PATIENT ||--o{ PATIENT_PAYMENT : pays
+    PATIENT ||--o| RECORD_LOCK : "locked by"
+    USER ||--o{ RECORD_LOCK : holds
+    USER ||--o{ AUDIT_ENTRY : writes
+    USER {
+        string username PK
+        string full_name
+        string role
+        string password_hash
+    }
+    PATIENT {
+        string id PK "PAT-0001"
+        string first_name
+        string last_name
+        date date_of_birth
+        string phone
+        string email
+        string address
+        string emergency_contact
+        string medical_notes
+        decimal budget
+        date registration_date
+    }
+    APPOINTMENT {
+        string id PK "APT-0001"
+        string patient_id FK
+        string specialist_username FK
+        string department
+        datetime start
+        int duration_minutes
+        string type
+        string status
+    }
+    MEDICAL_CASE {
+        string id PK "DEN-001 / POD-001"
+        string patient_id FK
+        string specialist_username FK
+        decimal estimated_cost
+        decimal approved_budget
+        decimal actual_cost
+        string status
+        boolean approved
+    }
+    CLINICAL_RECORD {
+        string case_id PK, FK
+        date visit_date
+        string diagnosis
+        string treatment_type
+        string observations
+        string treatment_plan
+    }
+    DENTAL_DETAILS {
+        string case_id PK, FK
+        string affected_teeth
+    }
+    PODIATRY_DETAILS {
+        string case_id PK, FK
+        string affected_foot
+        string gait_assessment
+        string skin_and_nails
+    }
+    ATTACHMENT {
+        string case_id FK
+        string file_name
+    }
+    PATIENT_PAYMENT {
+        string id PK "PAY-0001"
+        string patient_id FK
+        decimal amount
+        date date
+        string recorded_by FK
+    }
+    RECORD_LOCK {
+        string patient_id PK, FK
+        string owner_username FK
+        datetime start
+        datetime expiry
+    }
+    AUDIT_ENTRY {
+        string id PK "AUD-001"
+        datetime timestamp
+        string username FK
+        string action
+        string target
+        string old_value
+        string new_value
+    }

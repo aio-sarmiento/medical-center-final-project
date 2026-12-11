@@ -1,0 +1,28 @@
+sequenceDiagram
+    actor Brown as Dr. Brown
+    actor Wilson as Dr. Wilson
+    participant UI as Web pages
+    participant PS as PatientService
+    participant LS as LockService
+    participant LR as LockRepository
+    participant EH as ErrorHandler
+    Brown->>UI: Open record PAT-0001 for editing
+    UI->>PS: openForEditing(brown, "PAT-0001")
+    PS->>LS: acquire("PAT-0001", brown)
+    LS->>LR: findById("PAT-0001")
+    LR-->>LS: empty (record is free)
+    LS->>LR: save(lock 10:30 → 10:45)
+    LS-->>UI: RecordLock
+    UI-->>Brown: "Locked for you until 10:45"
+    Wilson->>UI: Open record PAT-0001 for editing
+    UI->>PS: openForEditing(wilson, "PAT-0001")
+    PS->>LS: acquire("PAT-0001", wilson)
+    LS->>LR: findById("PAT-0001")
+    LR-->>LS: Brown's lock, not expired
+    LS--)UI: throw RecordLockedException
+    UI->>EH: handle(exception, "Open record")
+    EH-->>UI: ErrorResponse 409 Conflict
+    UI-->>Wilson: "Being edited by Dr. Brown (until 10:45)"
+    Wilson->>UI: View record (read-only)
+    UI-->>Wilson: Record shown with a LOCKED banner
+    Note over LS: After 10:45 the lock counts as expired:<br/>acquire() by anyone succeeds.

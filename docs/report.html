@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Medical Center Management System: Project Report</title>
+<link rel="stylesheet" href="print.css">
+</head>
+<body>
+
+<section class="cover">
+  <p class="kicker">Computer Programming II · Final Project · Fall 2026</p>
+  <h1>Medical Center Management System</h1>
+  <p class="subtitle">Project report: requirements, design, testing and team contribution</p>
+  <table class="meta">
+    <tr><th>Team</th><td>[Team name]</td></tr>
+    <tr><th>Members</th><td>[Member 1] · [Member 2] · [Member 3] · [Member 4]</td></tr>
+    <tr><th>Repository</th><td>https://github.com/aio-sarmiento/medical-center-final-project</td></tr>
+    <tr><th>Technology</th><td>Java 21 · Maven · JUnit 5 · Mockito · JaCoCo · SLF4J · Gson</td></tr>
+    <tr><th>Date</th><td>December 2026</td></tr>
+  </table>
+  <h3>Contents</h3>
+  <ol class="toc">
+    <li>Introduction and scope</li>
+    <li>Requirements</li>
+    <li>Users, roles and permissions</li>
+    <li>Use cases</li>
+    <li>Architecture</li>
+    <li>UML class diagrams</li>
+    <li>ER diagram and schema</li>
+    <li>Interaction flows and flowcharts</li>
+    <li>Design decisions</li>
+    <li>Exception handling</li>
+    <li>Testing summary</li>
+    <li>Limitations and future work</li>
+    <li>Team contribution</li>
+  </ol>
+</section>
+
+<h2>1. Introduction and scope</h2>
+<p>The medical center offers dentistry and podiatry. Several specialists can treat the same patient at once, each one
+keeping clinical records in the format of their own specialty, while the administration manages appointments,
+budgets and specialist payments. This project is a Java application that supports that work end to end:
+registering patients, booking appointments without double-booking a specialist, keeping specialty-specific case
+records, tracking budgets, costs and payments, paying specialists by a configurable rule, preventing two people
+from editing the same patient record at once, and keeping an audit trail of every money change.</p>
+<p>We built it as a <strong>plain Java application with a layered structure</strong> (web pages → services →
+repositories → model), which the project guide explicitly allows. The web pages run on Java's built-in HTTP server at
+<code>http://localhost:8080</code>, with no framework; a text console version (<code>--console</code>) uses the same services. All business rules live in the service layer and
+are covered by unit tests. The sample data reproduces the John Smith scenario of the brief, so every number in
+Appendices E and F can be checked in the running program.</p>
+
+<h2>2. Requirements</h2>
+<h3>2.1 Functional requirements</h3>
+<table>
+<tr><th>ID</th><th>Requirement</th><th>Where it is implemented</th></tr>
+<tr><td>FR1</td><td>Register, search, view and update patients; each patient gets a unique ID (PAT-0001).</td><td>PatientService</td></tr>
+<tr><td>FR2</td><td>A patient can have several cases, each with one specialty and one responsible specialist. Dental and podiatry records use different fields.</td><td>CaseService, ClinicalRecord → DentalRecord / PodiatryRecord</td></tr>
+<tr><td>FR3</td><td>Create, reschedule and cancel appointments with a status (pending, confirmed, completed, cancelled, missed). Reject overlapping appointments for the same specialist.</td><td>AppointmentService</td></tr>
+<tr><td>FR4</td><td>Mock reminder service that "sends" a reminder and logs it.</td><td>NotificationSender → ConsoleNotificationSender</td></tr>
+<tr><td>FR5</td><td>Estimated vs actual cost per case, patient budget, payments, remaining budget and outstanding balance. Warn when costs exceed the budget.</td><td>CaseService, BillingService, FinancialSummary</td></tr>
+<tr><td>FR6</td><td>Specialist payment with a configurable rule (e.g. 60%), only for completed and approved cases.</td><td>PaymentService, PaymentRule → PercentageRule / FixedFeeRule</td></tr>
+<tr><td>FR7</td><td>Only one user can edit a patient record at a time, with a timeout for abandoned locks.</td><td>LockService, RecordLock</td></tr>
+<tr><td>FR8</td><td>Audit log: who changed which cost, budget or approval, and when. Export to CSV.</td><td>AuditService, AuditEntry</td></tr>
+<tr><td>FR9</td><td>Login with a role; each role only sees and may only do its own tasks.</td><td>UserService, Access, the sidebar per role</td></tr>
+<tr><td>FR10</td><td>A browser interface: Today overview, patient records, appointment book, cases, specialist pay, audit log, staff accounts.</td><td>web package</td></tr>
+</table>
+<h3>2.2 Non-functional requirements</h3>
+<ul>
+  <li><strong>Correct money:</strong> every amount is a <code>BigDecimal</code> rounded to cents; never <code>double</code>.</li>
+  <li><strong>Robustness:</strong> no stack trace ever reaches the user. Every error becomes a short message with a status code; unexpected errors are logged to <code>medical-center.log</code>.</li>
+  <li><strong>Security:</strong> passwords stored only as salted PBKDF2 hashes; the same error for unknown user and wrong password; roles checked in the service layer, not only in the menu.</li>
+  <li><strong>Testability:</strong> services receive their repositories, clock and notification sender through the constructor, so tests can replace them with Mockito mocks and a fixed clock.</li>
+  <li><strong>Portability:</strong> one executable JAR, runs with <code>java -jar</code> on any machine with Java 21 and opens at <code>http://localhost:8080</code>; no database or internet needed (fonts are inside the JAR).</li>
+  <li><strong>Privacy:</strong> only invented sample data.</li>
+</ul>
+
+<h2>3. Users, roles and permissions</h2>
+<p>Five roles from the brief. The sidebar shows each user only their screens, and every service method checks the role
+again, so the rule holds even if a page had a bug or someone typed an address by hand.</p>
+<table class="matrix">
+<tr><th>Action</th><th>Receptionist</th><th>Dentist</th><th>Podiatrist</th><th>Finance</th><th>Admin</th></tr>
+<tr><td>Search / view patient (read-only)</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+<tr><td>Register patient</td><td>✓</td><td></td><td></td><td></td><td>✓</td></tr>
+<tr><td>Open record for editing, update details</td><td>✓</td><td>✓</td><td>✓</td><td></td><td>✓</td></tr>
+<tr><td>Book / reschedule appointment, send reminder</td><td>✓</td><td></td><td></td><td></td><td>✓</td></tr>
+<tr><td>Change appointment status</td><td>✓</td><td>own only</td><td>own only</td><td></td><td>✓</td></tr>
+<tr><td>Open case, record actual cost, complete case</td><td></td><td>dental, own</td><td>podiatry, own</td><td></td><td></td></tr>
+<tr><td>Set patient budget, approve case budget, approve case</td><td></td><td></td><td></td><td>✓</td><td>✓</td></tr>
+<tr><td>Record patient payment</td><td></td><td></td><td></td><td>✓</td><td>✓</td></tr>
+<tr><td>Configure payment rule, payment report, audit log</td><td></td><td></td><td></td><td>✓</td><td>✓</td></tr>
+<tr><td>Create / list user accounts</td><td></td><td></td><td></td><td></td><td>✓</td></tr>
+</table>
+
+<h2>4. Use cases</h2>
+<figure><img src="diagrams/png/use-cases.png" alt="Use-case diagram" style="max-height:12cm"><figcaption>Figure 1. Use-case diagram. All roles can also log in and view a patient record read-only. <em>Author: [Member 2].</em></figcaption></figure>
+<h3>Main use cases</h3>
+<table>
+<tr><th>Use case</th><th>Actor</th><th>Main flow</th><th>Alternative / error flows</th></tr>
+<tr><td>UC1 Register patient</td><td>Receptionist</td><td>Enter name, date of birth, phone, email, address, emergency contact, notes → system validates and assigns PAT-xxxx.</td><td>Blank name, bad email or phone, birth date in the future, or same person already registered → 400 with the field named.</td></tr>
+<tr><td>UC2 Book appointment</td><td>Receptionist</td><td>Choose patient and specialist, date, time, duration → status PENDING; later CONFIRMED.</td><td>Overlap with a pending/confirmed appointment of that specialist → 409. Unknown patient → 404.</td></tr>
+<tr><td>UC3 Edit patient record</td><td>Specialist / Receptionist</td><td>Open record for editing → lock for 15 min → make changes → close record.</td><td>Someone else holds a live lock → 409 with their name and the expiry time; read-only view still allowed.</td></tr>
+<tr><td>UC4 Treat a case</td><td>Dentist / Podiatrist</td><td>Open case with the specialty form and estimate → finance approves a budget → record actual cost → complete.</td><td>Other specialty's case → 403. Actual cost above approved budget → 422. Complete without a cost → 400.</td></tr>
+<tr><td>UC5 Pay the specialist</td><td>Finance</td><td>Approve completed case → payment report lists it with the current rule.</td><td>Case not completed → 422. Not approved → left out of the report.</td></tr>
+<tr><td>UC6 Record payment</td><td>Finance</td><td>Enter amount → outstanding balance goes down → audit entry.</td><td>Zero/negative or more than outstanding → 400.</td></tr>
+</table>
+
+<h2>5. Architecture</h2>
+<p>The application follows the layered architecture of the guide. Each web page only reads the request, calls one service
+method and renders the result (the console menu does the same in text). Services hold every business rule and throw a custom exception when a rule is broken.
+Repositories keep objects in a map and save them to JSON files. The model classes protect their own data with private fields and validated
+constructors and setters.</p>
+<figure><img src="diagrams/png/architecture.png" alt="Layered architecture" style="max-height:12.5cm"><figcaption>Figure 2. Packages and dependencies. <em>Author: [Member 1].</em></figcaption></figure>
+<table>
+<tr><th>Package</th><th>Responsibility</th></tr>
+<tr><td><code>web</code></td><td>WebServer (routing, login sessions in an HttpOnly cookie, central error handling), WebApp (the URL map), one page class per area, Html (shell, components, the day timeline), app.css.</td></tr>
+<tr><td><code>app</code></td><td>Main (creates and wires all objects), ErrorHandler (shared by web and console), DataLoader (sample data), ConsoleApp (text version).</td></tr>
+<tr><td><code>service</code></td><td>Business rules; PaymentRule strategy classes; the Access role check.</td></tr>
+<tr><td><code>repository</code></td><td>JsonRepository&lt;T&gt; (a Map by ID, mirrored to a JSON file) and one subclass per entity with its finder methods.</td></tr>
+<tr><td><code>model</code></td><td>Entities, the ClinicalRecord hierarchy, enums, and immutable Java records for value objects.</td></tr>
+<tr><td><code>exception</code></td><td>MedicalCenterException and its subclasses.</td></tr>
+<tr><td><code>notification</code></td><td>NotificationSender interface and the console implementation.</td></tr>
+<tr><td><code>util</code></td><td>Validation, Money, IdGenerator, PasswordHasher.</td></tr>
+</table>
+
+<h2>6. UML class diagrams</h2>
+<figure><img src="diagrams/png/class-model.png" alt="Model class diagram" style="max-height:19cm"><figcaption>Figure 3. Domain model. ClinicalRecord is abstract; each specialty is a subclass with its own fields. <em>Author: [Member 1].</em></figcaption></figure>
+<figure><img src="diagrams/png/class-services.png" alt="Service class diagram" style="max-height:12cm"><figcaption>Figure 4. Services, the PaymentRule strategy and the NotificationSender interface. <em>Author: [Member 3].</em></figcaption></figure>
+<h3>OOP concepts used, and why</h3>
+<ul>
+  <li><strong>Encapsulation:</strong> every field is private. Constructors and setters validate (e.g. a negative cost or an invalid tooth number cannot be stored). Lists are returned read-only.</li>
+  <li><strong>Inheritance and abstract classes:</strong> <code>ClinicalRecord</code> holds the shared fields and declares <code>specialty()</code> and <code>specialtyDetails()</code> as abstract. <code>DentalRecord</code> adds the affected teeth (FDI numbers), <code>PodiatryRecord</code> adds foot, gait and skin/nail fields. A new specialty is one new subclass and one enum value; no existing service changes. <code>JsonRepository&lt;T&gt;</code> is a second, generic, abstract base class.</li>
+  <li><strong>Interfaces and polymorphism:</strong> <code>PaymentService</code> calls <code>rule.apply(amount)</code> without knowing whether it is a <code>PercentageRule</code> or a <code>FixedFeeRule</code> (Strategy pattern). <code>AppointmentService</code> calls <code>NotificationSender.send(...)</code>; an email sender could be plugged in without touching the service.</li>
+  <li><strong>Enums:</strong> UserRole, Specialty, AppointmentStatus, CaseStatus. UserRole knows which Specialty a role may treat, which drives the "podiatrist cannot edit a dental case" rule.</li>
+  <li><strong>Collections, generics, Optional, streams:</strong> repositories return <code>Optional&lt;T&gt;</code> for "maybe not found"; services turn an empty Optional into a NotFoundException, so <code>null</code> is never returned. Streams compute sums and filters.</li>
+  <li><strong>Packages and access modifiers:</strong> the <code>Access</code> helper is package-private, so only services can use it.</li>
+</ul>
+
+<h2>7. ER diagram and schema</h2>
+<p>The current version stores each entity list in a JSON file (<code>data/*.json</code>). Every entity is designed as a table, so the
+same design maps directly onto a relational database (for example Spring Data JPA with H2) in a later version.</p>
+<figure><img src="diagrams/png/er.png" alt="ER diagram" style="max-height:11cm"><figcaption>Figure 5. Entity-relationship diagram. <em>Author: [Member 4].</em></figcaption></figure>
+<table>
+<tr><th>Table</th><th>Primary key</th><th>Foreign keys</th><th>Notes</th></tr>
+<tr><td>user</td><td>username</td><td>-</td><td>role, salted password hash</td></tr>
+<tr><td>patient</td><td>id (PAT-0001)</td><td>-</td><td>contact data, budget</td></tr>
+<tr><td>appointment</td><td>id (APT-0001)</td><td>patient_id, specialist_username</td><td>start, duration, status</td></tr>
+<tr><td>medical_case</td><td>id (DEN-001 / POD-001)</td><td>patient_id, specialist_username</td><td>estimated, approved budget, actual, status, approved</td></tr>
+<tr><td>clinical_record</td><td>case_id</td><td>case_id</td><td>shared clinical fields (1:1 with case)</td></tr>
+<tr><td>dental_details / podiatry_details</td><td>case_id</td><td>case_id</td><td>one table per subclass (joined inheritance)</td></tr>
+<tr><td>attachment</td><td>(case_id, file_name)</td><td>case_id</td><td>file names of images and reports</td></tr>
+<tr><td>patient_payment</td><td>id (PAY-0001)</td><td>patient_id, recorded_by</td><td>amount, date</td></tr>
+<tr><td>record_lock</td><td>patient_id</td><td>patient_id, owner_username</td><td>at most one lock per patient</td></tr>
+<tr><td>audit_entry</td><td>id (AUD-001)</td><td>username</td><td>append-only</td></tr>
+</table>
+
+<h2>8. Interaction flows and flowcharts</h2>
+<figure><img src="diagrams/png/sequence-lock.png" alt="Record lock sequence diagram" style="max-height:9.5cm"><figcaption>Figure 6. Interaction flow: two specialists try to edit the same patient record. <em>Author: [Member 3].</em></figcaption></figure>
+<figure><img src="diagrams/png/sequence-payment.png" alt="Specialist payment sequence diagram" style="max-height:8cm"><figcaption>Figure 7. Interaction flow: approving a case and producing the specialist payment report. <em>Author: [Member 3].</em></figcaption></figure>
+<figure><img src="diagrams/png/flow-booking.png" alt="Booking flowchart" style="max-height:10.5cm"><figcaption>Figure 8. Flowchart: booking an appointment, with every check and the error it raises. <em>Author: [Member 2].</em></figcaption></figure>
+<figure><img src="diagrams/png/state-case.png" alt="Case lifecycle" style="max-height:6cm"><figcaption>Figure 9. Lifecycle of a case. <em>Author: [Member 4].</em></figcaption></figure>
+
+<h2>9. Design decisions</h2>
+<h3>9.1 Plain Java instead of Spring Boot</h3>
+<p>The guide allows "a plain Java application with the same layered structure". We chose it so the whole codebase uses
+concepts from the course (OOP, interfaces, exceptions, collections, file I/O) and every team member can explain every
+line. The web interface uses Java's built-in <code>com.sun.net.httpserver</code> instead of a framework: about 290 lines in
+<code>WebServer</code> do the routing, the login session and the error handling that Spring MVC would otherwise do. Pages are
+built as HTML on the server, so the browser needs no JavaScript to work. Data is saved as JSON files with Gson, so it survives a restart: each save writes a temporary file and then swaps it in, so a
+crash never leaves half a file. Because services only talk to repository classes, moving to Spring Data JPA later changes the repository layer only.</p>
+<h3>9.2 Record locking and the read-only policy</h3>
+<p>We implemented the <strong>RecordLock approach</strong> from the guide, in the service layer (<code>LockService</code>):</p>
+<ul>
+  <li>A lock stores the patient, the owner, the start time and the expiry (start + 15 minutes; configurable with <code>-Dlock.minutes</code>).</li>
+  <li><code>acquire()</code> succeeds if the record is free, the existing lock has expired, or the same user already holds it (then it is renewed). Otherwise it throws <code>RecordLockedException</code> with the owner's name and expiry time, matching the message in Appendix G.</li>
+  <li>Every change to a patient or their cases (update details, open case, approve budget, record cost, complete, approve, set budget) calls <code>assertCanEdit()</code> first. So a change is refused while <em>someone else</em> holds a live lock, even for a user who did not open the record. A single, atomic change such as a payment does not need to hold the lock itself.</li>
+  <li>An expired lock is treated as absent. This handles abandoned locks (a user who closed the program without closing the record): after the timeout anyone can continue. An administrator can also release a lock by hand.</li>
+  <li>Time comes from an injected <code>java.time.Clock</code>, so tests can freeze it and check "locked", "released" and "expired" exactly.</li>
+</ul>
+<p><strong>Read-only policy: we allow read-only viewing while a record is locked.</strong> Reading cannot corrupt data, and
+blocking it would stop a dentist from checking allergies while a receptionist corrects a phone number. The viewer sees a
+banner: "LOCKED: being edited by Dr. Michael Brown until 10:45. You are viewing it read-only." The risk is that a viewer
+sees data that is about to change; the banner makes that visible.</p>
+<h3>9.3 Money: budget, estimate, approved budget, actual cost and payments are separate</h3>
+<p>Following Appendix E, we never mix these numbers. Each case has an <em>estimated cost</em> (specialist's proposal),
+an <em>approved budget</em> (finance's limit) and an <em>actual cost</em> (what is charged). The patient has a
+<em>budget</em>, and <em>payments</em> are separate records. The financial summary derives:</p>
+<p class="formula">remaining budget = budget − total actual costs &nbsp;&nbsp;·&nbsp;&nbsp; outstanding balance = total actual costs − total paid</p>
+<p>For John Smith this gives exactly the brief's numbers: budget €500, actual €300, remaining €200, paid €250, outstanding €50.
+Two rules use these numbers. All approved case budgets together may not exceed the patient's budget, and an actual cost may
+not exceed its case's approved budget (both raise <code>BudgetExceededException</code>). When estimates or actual costs go above
+the patient budget, the summary and the dashboard show a warning.</p>
+<h3>9.4 Specialist payments</h3>
+<p>A case is eligible only when it is <code>COMPLETED</code> <em>and</em> approved by finance
+(<code>MedicalCase.isEligibleForPayment()</code>). The default rule is 60% of the actual cost; finance can switch to another
+percentage or to a fixed fee per case, and every change is audited. Percentages outside 0–100 or negative fees raise
+<code>InvalidPaymentRuleException</code>. Results are rounded half-up to cents: 60% of €180 = €108.00 and 60% of €120 = €72.00 (Appendix F).</p>
+<h3>9.5 Security</h3>
+<ul>
+  <li>Passwords are hashed with PBKDF2-HMAC-SHA256, 65,536 iterations, random 16-byte salt, compared in constant time (Java standard library only).</li>
+  <li>The login error does not reveal whether the username exists.</li>
+  <li>Role and ownership checks are in the services. The menu hides entries only for convenience.</li>
+  <li>No SQL, so no SQL injection. All input is validated in the model and services.</li>
+  <li>The demo password <code>demo123</code> exists only for the sample accounts; new accounts need their own password of 6+ characters.</li>
+</ul>
+<h3>9.6 IDs and the audit log</h3>
+<p><code>IdGenerator</code> gives readable sequential IDs per prefix (PAT-0001, APT-0001, DEN-001, POD-001, PAY-0001, AUD-001). Services
+validate input <em>before</em> taking an ID, so a rejected form does not leave a gap. The audit log is append-only; each entry stores the
+user, action, target, old value, new value and time. It can be exported to CSV; the export uses try-with-resources so the file is always closed.</p>
+
+<h2>10. Exception handling</h2>
+<figure><img src="diagrams/png/exceptions.png" alt="Exception hierarchy" style="max-height:9cm"><figcaption>Figure 10. Custom exception hierarchy with the status code each one carries. <em>Author: [Member 1].</em></figcaption></figure>
+<table>
+<tr><th>Exception</th><th>When it is thrown</th><th>Status</th></tr>
+<tr><td>PatientNotFoundException / NotFoundException</td><td>No patient, case, appointment or user with that ID</td><td>404</td></tr>
+<tr><td>RecordLockedException</td><td>Another user holds a live edit lock on the patient record</td><td>409</td></tr>
+<tr><td>AppointmentConflictException</td><td>The specialist already has an overlapping pending/confirmed appointment</td><td>409</td></tr>
+<tr><td>BudgetExceededException</td><td>Approved budgets exceed the patient budget, or an actual cost exceeds the approved budget</td><td>422</td></tr>
+<tr><td>CaseNotEligibleException</td><td>Payment or approval requested for a case that is not completed (and approved)</td><td>422</td></tr>
+<tr><td>UnauthorizedActionException</td><td>Wrong role, another specialty's case, someone else's appointment, or a wrong login</td><td>403</td></tr>
+<tr><td>InvalidPaymentRuleException</td><td>Rate below 0% or above 100%, or a negative fixed fee</td><td>400</td></tr>
+<tr><td>InvalidInputException</td><td>Blank or malformed input, negative amounts, overpayment, invalid tooth number, finished appointment</td><td>400</td></tr>
+<tr><td>ExportFailedException</td><td>The audit CSV cannot be written</td><td>500</td></tr>
+<tr><td>DataStorageException</td><td>A data file cannot be read or written</td><td>500</td></tr>
+</table>
+<p><strong>Central handling.</strong> Every web request runs inside one <code>try/catch</code> in <code>WebServer</code> (and every console action in
+<code>ConsoleApp.runSafely()</code>), which hands the exception to <code>ErrorHandler</code>, our equivalent of <code>@RestControllerAdvice</code>.
+On the web, a refused change returns to the page with the message shown at the top; a page that cannot be shown (an unknown
+patient, a screen the role may not see) is answered with the real HTTP status, 404 or 403. It returns a consistent
+<code>ErrorResponse(timestamp, status, error, message, path)</code>, shown as for example
+<code>[ERROR 409 Conflict] This patient's record is currently being edited by Dr. Michael Brown…</code>. Any unexpected exception is
+logged with its stack trace through SLF4J (<code>log.error</code>) into <code>medical-center.log</code>, and the user only sees a 500 message.
+There are no empty catch blocks, no <code>printStackTrace()</code>, and no <code>null</code> or <code>-1</code> used as an error signal.</p>
+
+<h2>11. Testing summary</h2>
+<p><strong>93 unit tests, all passing</strong> with <code>mvn test</code> (JUnit 5 and Mockito). Services are tested in isolation:
+repositories, the lock service, the audit service and the notification sender are Mockito mocks, and time comes from a
+fixed <code>Clock</code>. Tests follow Arrange-Act-Assert and use <code>assertThrows</code> for every error case.</p>
+<table>
+<tr><th>Test class</th><th>Tests</th><th>What it proves</th></tr>
+<tr><td>PaymentServiceTest</td><td>12</td><td>60% of €180 = €108.00; fixed fee; open and not-approved cases excluded; Appendix F report; rule change audited; only finance can change it; invalid rates rejected; rounding to cents</td></tr>
+<tr><td>CaseServiceTest</td><td>12</td><td>DEN/POD IDs; podiatrist cannot open or edit a dental case; cost within / above approved budget; approved budgets vs patient budget; complete needs a cost; approve needs completion</td></tr>
+<tr><td>AppointmentServiceTest</td><td>10</td><td>Free slot booked as PENDING; overlap rejected; back-to-back allowed; cancelled slot reusable; reschedule ignores its own slot; finished appointments final; reminder sent to the patient's email</td></tr>
+<tr><td>PatientServiceTest</td><td>10</td><td>Sequential IDs; blank name, bad email, future birth date and duplicates rejected; role check; not found; edit refused while locked; open-for-editing takes the lock</td></tr>
+<tr><td>BillingServiceTest</td><td>9</td><td>Appendix E numbers exactly; over-budget flag; payment saved and audited; overpayment, negative amount and wrong role rejected; budget change audited; refused while locked</td></tr>
+<tr><td>LockServiceTest</td><td>9</td><td>Lock created with 15-minute expiry; locked by another user; expired lock taken over; expiry boundary; owner may edit; release by owner / other / admin; expired lock ignored</td></tr>
+<tr><td>UserServiceTest</td><td>6</td><td>Correct and wrong password; unknown user; password stored hashed; only admin creates users; short password rejected</td></tr>
+<tr><td>JsonRepositoryTest</td><td>8</td><td>Data saved to a JSON file loads back after a restart, including dental and podiatry records</td></tr>
+<tr><td>AuditServiceTest</td><td>4</td><td>Entries record user, action and values; CSV export and its failure</td></tr>
+<tr><td>IdGeneratorTest</td><td>3</td><td>Sequential IDs that continue after loaded data</td></tr>
+<tr><td>ModelValidationTest</td><td>4</td><td>Invalid tooth number; specialty from record type; negative cost; zero duration</td></tr>
+<tr><td>WebHelpersTest</td><td>4</td><td>Form decoding; HTML escaping (typed text can never run as script); only same-site redirects; the money track's true ratio</td></tr>
+<tr><td>ErrorHandlerTest</td><td>2</td><td>Business exception keeps its status; unexpected exception becomes 500 without internal details</td></tr>
+</table>
+<h3>Coverage (JaCoCo)</h3>
+<table>
+<tr><th>Package</th><th>Line coverage</th></tr>
+<tr><td><strong>service</strong> (required ≥ 70%)</td><td><strong>86.7%</strong></td></tr>
+<tr><td>util</td><td>90.9%</td></tr>
+<tr><td>exception</td><td>100%</td></tr>
+<tr><td>model</td><td>87.9%</td></tr>
+<tr><td>repository</td><td>73.6%</td></tr>
+<tr><td>web and app (pages and console, tested by hand in the browser)</td><td>about 3%</td></tr>
+</table>
+<p>The JaCoCo <code>check</code> goal makes the build fail if service-package line coverage drops below 70%. The HTML report is
+generated at <code>target/site/jacoco/index.html</code> by <code>mvn test</code>. The console layer was tested by hand and with
+scripted input runs (lock conflict, double booking, wrong role, invalid dates and amounts).</p>
+<p><strong>Do the tests catch bugs?</strong> During development, three appointment tests failed because <code>book()</code> returned the value
+of <code>repository.save()</code> (null from a mock) instead of the appointment itself. The tests caught it and the service was fixed.</p>
+
+<h2>12. Limitations and future work</h2>
+<ul>
+  <li>Data is stored in local JSON files read at startup, so two running copies would not see each other's changes or locks.
+  Next step: Spring Boot with Spring Data JPA + H2 and a REST API; services and tests stay the same.</li>
+  <li>Attachments are stored as file names, not uploaded files.</li>
+  <li>Reminders go to the console and the log; a real e-mail sender would be a second <code>NotificationSender</code>.</li>
+  <li>The web server answers one request at a time and keeps login sessions in memory: right for one clinic computer, not for
+  many users at once. Spring Boot with a database is the next step, and only the web and repository layers would change.</li>
+</ul>
+
+<h2>13. Team contribution</h2>
+<p>Every member must commit code and be able to explain any part.</p>
+<table>
+<tr><th>Member</th><th>Main responsibilities</th><th>Diagrams authored</th></tr>
+<tr><td>[Member 1]</td><td>Project setup, domain model, exceptions, validation</td><td>Figures 2, 3, 10: architecture, domain model, exceptions</td></tr>
+<tr><td>[Member 2]</td><td>JSON repositories, record locking, users, patients, appointments</td><td>Figures 1, 8: use cases, booking flowchart</td></tr>
+<tr><td>[Member 3]</td><td>Cases, billing, payments, web interface, console app</td><td>Figures 4, 6, 7: service classes, interaction flows</td></tr>
+<tr><td>[Member 4]</td><td>Service, web and error tests; report, user guide, slides, demo video</td><td>Figures 5, 9: ER diagram, case lifecycle</td></tr>
+</table>
+
+</body>
+</html>

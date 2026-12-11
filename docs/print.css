@@ -1,0 +1,28 @@
+@page { size: A4; margin: 15mm 15mm 15mm 15mm; }
+body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 9.7pt; line-height: 1.38; color: #1c1c1c; background: #fff; }
+h1 { font-size: 26pt; margin: 0 0 6pt; letter-spacing: -0.5px; }
+h2 { font-size: 15pt; margin: 22pt 0 8pt; padding-bottom: 4pt; border-bottom: 2px solid #1f5f8b; color: #12384f; break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 14pt 0 5pt; color: #12384f; break-after: avoid; }
+p, li { margin: 0 0 6pt; }
+code { font-family: Menlo, Consolas, monospace; font-size: 9pt; background: #f1f4f6; padding: 0 3px; border-radius: 3px; }
+table { width: 100%; border-collapse: collapse; margin: 6pt 0 12pt; font-size: 9pt; break-inside: auto; }
+th, td { border: 1px solid #cfd6dc; padding: 4pt 6pt; text-align: left; vertical-align: top; }
+th { background: #eaf1f6; color: #12384f; }
+tr { break-inside: avoid; }
+table.matrix td:not(:first-child), table.matrix th:not(:first-child) { text-align: center; }
+figure { margin: 10pt 0 14pt; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; max-height: 15cm; object-fit: contain; }
+figure.tall img { max-height: 19cm; }
+figcaption { font-size: 9pt; color: #555; margin-top: 4pt; }
+.cover { break-after: page; padding-top: 40mm; }
+.kicker { text-transform: uppercase; letter-spacing: 1.5px; font-size: 9pt; color: #1f5f8b; }
+.subtitle { font-size: 13pt; color: #444; margin-bottom: 24pt; }
+.meta { width: auto; min-width: 60%; font-size: 10.5pt; }
+.meta th { width: 30mm; }
+.toc { columns: 2; font-size: 10.5pt; }
+.formula { text-align: center; font-weight: bold; background: #f4f8fb; padding: 6pt; border-radius: 4px; }
+.todo { background: #fff6d6; padding: 2pt 4pt; border-radius: 3px; }
+.step { background: #f4f8fb; border-left: 3px solid #1f5f8b; padding: 6pt 10pt; margin: 6pt 0 10pt; }
+.login { font-family: Menlo, Consolas, monospace; }
+.fig-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; break-inside: avoid; }
+.fig-row figure { margin: 6pt 0; }

@@ -1,0 +1,15 @@
+flowchart TD
+    S([Receptionist chooses 'Book appointment']) --> A{Role is receptionist or admin?}
+    A -- No --> E1[/403 UnauthorizedActionException/]
+    A -- Yes --> B{Patient ID exists?}
+    B -- No --> E2[/404 PatientNotFoundException/]
+    B -- Yes --> C{Chosen user is a specialist?}
+    C -- No --> E3[/400 InvalidInputException/]
+    C -- Yes --> D{Duration 5 to 480 minutes?}
+    D -- No --> E3
+    D -- Yes --> F{Any PENDING or CONFIRMED appointment<br/>of this specialist overlapping the slot?}
+    F -- Yes --> E4[/409 AppointmentConflictException/]
+    F -- No --> G[Create APT-xxxx with status PENDING]
+    G --> H[(Save in AppointmentRepository)]
+    H --> I([Show 'Booked APT-xxxx'])
+    E1 & E2 & E3 & E4 --> X[ErrorHandler: the page shows a clear<br/>message with its status code]

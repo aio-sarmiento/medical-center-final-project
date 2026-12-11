@@ -1,0 +1,52 @@
+MEDICAL CENTER MANAGEMENT SYSTEM - RUNNING INSTRUCTIONS
+=======================================================
+
+1. REQUIREMENTS
+   - Java 21 (JDK or JRE). Check with:  java -version   (it must say 21 or higher)
+     The JAR does NOT run on Java 17 or older.
+   - Nothing else: no database, no server, no internet connection.
+   - To build from source you also need Maven 3.9+ (IntelliJ IDEA includes it).
+
+2. START THE APPLICATION
+   Open a terminal in the folder that contains the JAR and run:
+
+       java -jar TeamName_MedicalCenter.jar
+
+   Then open this address in any browser on the same computer:
+
+       http://localhost:8080        (port 8080)
+
+   If port 8080 is busy:   java -Dport=8081 -jar TeamName_MedicalCenter.jar   and open http://localhost:8081
+   To see lock expiry within one minute in a demo:   java -Dlock.minutes=1 -jar TeamName_MedicalCenter.jar
+   Text version without a browser:   java -jar TeamName_MedicalCenter.jar --console
+   Stop the application with Ctrl+C in the terminal. A log file, medical-center.log, is created in the same folder.
+
+3. BUILD FROM SOURCE (optional)
+       mvn clean package          (runs the 93 tests and creates target/MedicalCenter.jar)
+       mvn test                   (tests only; coverage report in target/site/jacoco/index.html)
+
+4. LOGINS (password for every account: demo123)
+       reception   Receptionist          Laura Garcia
+       drbrown     Dentist               Dr. Michael Brown
+       drwilson    Podiatrist            Dr. Sarah Wilson
+       finance     Finance / Accountant  Anna Lopez
+       admin       System Administrator  Sam Taylor
+   The sample usernames and the password are also shown on the login page.
+
+5. SAMPLE DATA TO TRY (loaded on the first start, invented data only)
+   - PAT-0001 John Smith: budget 500 EUR; DEN-001 (Dr. Brown, actual 180) and POD-001 (Dr. Wilson, actual 120),
+     both completed and approved; paid 250 -> outstanding 50, remaining budget 200 (Appendix E).
+     Specialist payment report: DEN-001 108.00, POD-001 72.00, total 180.00 (Appendix F).
+   - PAT-0002 Mary Jones: open dental case DEN-002 (not yet eligible for payment).
+   - PAT-0003 Peter White: no cases.
+   - Today's appointments at 09:00, 10:30, 11:30, and one tomorrow at 10:00.
+
+   Things to try:
+   - As drbrown: Patients > John Smith > "Open for editing", then log out without closing it.
+     As drwilson: open John Smith -> "This record is being edited by Dr. Michael Brown"; the record is still readable.
+   - As reception: Book appointment, Dr. Michael Brown, today at 09:15 -> refused, overlaps APT-0001.
+   - As finance: Patients > John Smith (Appendix E money panel) and Specialist pay (Appendix F).
+
+6. DATABASE SETUP
+   None. Data is saved as JSON files in a data/ folder next to where you start the JAR and is kept between starts.
+   Delete that folder to get the fresh sample data again (today's appointments are dated on the first start).

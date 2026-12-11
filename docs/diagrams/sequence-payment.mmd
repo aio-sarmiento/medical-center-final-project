@@ -1,0 +1,24 @@
+sequenceDiagram
+    actor Fin as Finance
+    participant UI as Web pages
+    participant CS as CaseService
+    participant PayS as PaymentService
+    participant Rule as PaymentRule
+    participant CR as CaseRepository
+    participant AS as AuditService
+    Fin->>UI: Approve completed case DEN-001
+    UI->>CS: approveCase(finance, "DEN-001")
+    CS->>CR: findById("DEN-001")
+    CR-->>CS: case (COMPLETED, actual €180)
+    CS->>AS: record(APPROVE_CASE, not approved → approved)
+    CS-->>UI: case approved
+    Fin->>UI: Specialist payment report
+    UI->>PayS: paymentReport()
+    PayS->>CR: findAll()
+    CR-->>PayS: DEN-001, POD-001, DEN-002
+    loop each case where isEligibleForPayment()
+        PayS->>Rule: apply(actualCost)
+        Rule-->>PayS: 60% of €180 = €108.00
+    end
+    PayS-->>UI: lines DEN-001 €108, POD-001 €72 (DEN-002 is OPEN, left out)
+    UI-->>Fin: Table with total €180.00

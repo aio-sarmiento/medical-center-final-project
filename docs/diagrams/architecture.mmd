@@ -1,0 +1,19 @@
+flowchart TB
+    WEB["web<br/>WebServer (routes, sessions, errors) · pages per area: Today, Patients, Appointments, Cases, Finance, Accounts"]
+    UI["app<br/>Main (wiring) · ErrorHandler (central error handling) · DataLoader · ConsoleApp (text version)"]
+    SVC["service<br/>PatientService · AppointmentService · CaseService · BillingService · PaymentService · LockService · AuditService · UserService<br/>PaymentRule → PercentageRule / FixedFeeRule"]
+    REPO["repository<br/>JsonRepository#lt;T#gt; → PatientRepository, CaseRepository, AppointmentRepository, ...<br/>saved to data/*.json"]
+    MODEL["model<br/>Patient · Appointment · MedicalCase · ClinicalRecord → DentalRecord / PodiatryRecord · enums · records"]
+    EXC["exception<br/>MedicalCenterException + 11 subclasses"]
+    NOTE["notification<br/>NotificationSender → ConsoleNotificationSender"]
+    UTIL["util<br/>Validation · Money · IdGenerator · PasswordHasher"]
+    WEB -->|"calls"| SVC
+    WEB -->|"uses"| UI
+    UI -->|"calls"| SVC
+    SVC -->|"reads / writes"| REPO
+    REPO -->|"stores"| MODEL
+    SVC -->|"throws"| EXC
+    WEB -->|"catches"| EXC
+    SVC -->|"sends reminders via"| NOTE
+    SVC --> UTIL
+    MODEL --> UTIL
